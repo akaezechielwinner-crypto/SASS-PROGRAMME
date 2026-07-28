@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BILAN — Faites le point sur votre journée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,450;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B1F3A;
+  --blue-deep:#0F2D5C;
+  --blue:#2557D6;
+  --blue-light:#5B9BFF;
+  --sky:#EAF1FF;
+  --paper:#FFFFFF;
+  --mist:#F5F8FC;
+  --line:#E1E9F5;
+  --ink:#101828;
+  --muted:#5D6B85;
+  --gold-off:#C9D6EC;
+  --ok:#1E9E6B;
+  --warn:#D6552C;
+  --shadow: 0 20px 60px -20px rgba(11,31,58,0.18);
+  --shadow-sm: 0 8px 24px -12px rgba(11,31,58,0.15);
+  --radius: 20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(1200px 600px at 100% -10%, #EAF1FF 0%, transparent 60%),
+    radial-gradient(1000px 500px at -10% 110%, #EAF1FF 0%, transparent 55%),
+    var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:'Fraunces',serif;}
+::selection{background:var(--blue-light);color:#fff;}
+button{font-family:'Inter',sans-serif;cursor:pointer;border:none;background:none;}
+input,textarea{font-family:'Inter',sans-serif;}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-thumb{background:var(--gold-off);border-radius:10px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ================= LOGIN SCREEN ================= */
+#loginScreen{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(1400px 700px at 15% -10%, #DCE8FF 0%, transparent 55%),
+    radial-gradient(1200px 700px at 100% 100%, #EEF3FD 0%, transparent 55%),
+    linear-gradient(180deg,#FFFFFF 0%, #F6F9FF 100%);
+  transition:opacity .6s ease, visibility .6s ease;
+}
+#loginScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.login-card{
+  width:min(420px,90vw);
+  background:var(--paper);
+  border-radius:28px;
+  padding:48px 40px 40px;
+  box-shadow:var(--shadow);
+  border:1px solid var(--line);
+  text-align:center;
+  position:relative;
+  animation:riseIn .7s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(24px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.login-mark{
+  width:56px;height:56px;border-radius:16px;margin:0 auto 22px;
+  background:linear-gradient(135deg,var(--blue) 0%, var(--navy) 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 24px -8px rgba(37,87,214,.5);
+}
+.login-mark span{color:#fff;font-family:'Fraunces',serif;font-weight:600;font-size:24px;}
+.login-card h1{font-size:28px;font-weight:600;letter-spacing:.3px;color:var(--navy);}
+.login-card p.sub{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.5;}
+.gbtn{
+  margin-top:30px;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:14px 18px;border-radius:14px;
+  border:1px solid var(--line);
+  background:#fff;
+  font-weight:600;font-size:15px;color:var(--ink);
+  transition:all .25s ease;
+  box-shadow:var(--shadow-sm);
+}
+.gbtn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(11,31,58,.25);border-color:var(--blue-light);}
+.gbtn svg{width:20px;height:20px;flex-shrink:0;}
+.login-divider{display:flex;align-items:center;gap:12px;margin:26px 0 18px;color:var(--muted);font-size:12.5px;}
+.login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--line);}
+.login-note{font-size:12.5px;color:var(--muted);line-height:1.6;}
+
+/* google account picker modal */
+#gPicker{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(11,20,38,.45);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:all .3s ease;
+}
+#gPicker.show{opacity:1;visibility:visible;}
+.gpicker-box{
+  width:min(400px,88vw);background:#fff;border-radius:16px;overflow:hidden;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.35);
+  transform:translateY(14px) scale(.97);transition:transform .3s ease;
+}
+#gPicker.show .gpicker-box{transform:translateY(0) scale(1);}
+.gpicker-head{padding:24px 24px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:10px;}
+.gpicker-head svg{width:22px;height:22px;}
+.gpicker-head span{font-size:15px;color:#3c4043;font-weight:500;}
+.gpicker-account{
+  display:flex;align-items:center;gap:14px;padding:16px 24px;
+  transition:background .2s;
+}
+.gpicker-account:hover{background:#F5F8FC;cursor:pointer;}
+.gpicker-avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue),var(--navy));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:15px;flex-shrink:0;
+}
+.gpicker-name{font-size:14px;font-weight:600;color:#202124;}
+.gpicker-email{font-size:12.5px;color:#5f6368;}
+.gpicker-footer{padding:14px 24px 22px;font-size:12px;color:#5f6368;border-top:1px solid #f1f1f1;}
+
+/* ================= APP SHELL ================= */
+#app{opacity:0;transition:opacity .5s ease;}
+#app.show{opacity:1;}
+.shell{
+  display:grid;
+  grid-template-columns:88px 1fr;
+  min-height:100vh;
+}
+/* Sidebar nav */
+.sidenav{
+  background:linear-gradient(180deg,var(--navy) 0%, var(--blue-deep) 100%);
+  display:flex;flex-direction:column;align-items:center;
+  padding:26px 0;position:sticky;top:0;height:100vh;
+}
+.sidenav .logo{
+  width:44px;height:44px;border-radius:13px;
+  background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:34px;
+}
+.sidenav .logo span{font-family:'Fraunces',serif;color:#fff;font-weight:600;font-size:19px;}
+.navbtn{
+  width:56px;height:56px;border-radius:16px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;margin-bottom:8px;color:rgba(255,255,255,.55);
+  transition:all .25s ease;position:relative;
+}
+.navbtn svg{width:20px;height:20px;stroke:currentColor;}
+.navbtn .lbl{font-size:9.5px;font-weight:600;letter-spacing:.3px;}
+.navbtn:hover{color:#fff;background:rgba(255,255,255,.06);}
+.navbtn.active{color:#fff;background:rgba(255,255,255,.12);}
+.navbtn.active::before{
+  content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);
+  width:4px;height:26px;border-radius:4px;background:var(--blue-light);
+}
+.sidenav .spacer{flex:1;}
+.avatar-mini{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blue-light),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-weight:700;font-size:14px;
+  border:2px solid rgba(255,255,255,.25);
+}
+
+/* Main area */
+.main{padding:38px 46px 60px;max-width:1300px;width:100%;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px;flex-wrap:wrap;gap:18px;}
+.topbar h1{font-size:32px;font-weight:600;color:var(--navy);letter-spacing:.2px;}
+.topbar .date-line{color:var(--muted);font-size:14px;margin-top:4px;text-transform:capitalize;}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.userpill{
+  display:flex;align-items:center;gap:10px;background:var(--mist);
+  padding:8px 16px 8px 8px;border-radius:100px;border:1px solid var(--line);
+}
+.userpill .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;}
+.userpill span{font-size:13px;color:var(--navy);font-weight:600;}
+.logout{font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;}
+.logout:hover{color:var(--blue);}
+
+/* Progress ring hero */
+.hero{
+  display:grid;grid-template-columns:1.3fr 1fr;gap:22px;margin-bottom:30px;
+}
+@media(max-width:900px){.hero{grid-template-columns:1fr;}}
+.hero-card{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px 32px;box-shadow:var(--shadow-sm);
+}
+.ring-wrap{display:flex;align-items:center;gap:28px;}
+.ring-wrap svg{flex-shrink:0;}
+.ring-copy .eyebrow{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--blue);font-weight:700;}
+.ring-copy h2{font-size:24px;margin-top:6px;color:var(--navy);}
+.ring-copy p{color:var(--muted);font-size:13.5px;margin-top:6px;max-width:280px;line-height:1.55;}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.stat-mini{background:var(--mist);border-radius:14px;padding:16px 14px;border:1px solid var(--line);}
+.stat-mini .n{font-family:'Fraunces',serif;font-size:24px;color:var(--navy);font-weight:600;}
+.stat-mini .l{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600;letter-spacing:.2px;}
+
+/* generic section card */
+.section{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 30px 30px;box-shadow:var(--shadow-sm);margin-bottom:24px;
+}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap;}
+.section-head h3{font-size:18px;color:var(--navy);font-weight:600;display:flex;align-items:center;gap:10px;}
+.section-head h3 .ic{width:18px;height:18px;stroke:var(--blue);}
+.mini-btn{
+  display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--blue);
+  background:var(--sky);padding:8px 14px;border-radius:100px;transition:all .2s;
+}
+.mini-btn:hover{background:var(--blue);color:#fff;}
+
+/* content grid for dashboard */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+@media(max-width:980px){.dash-grid{grid-template-columns:1fr;}}
+
+/* task/objective list items */
+.item-row{
+  display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);
+}
+.item-row:last-child{border-bottom:none;}
+.check{
+  width:22px;height:22px;border-radius:7px;border:2px solid var(--gold-off);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.check.done{background:var(--blue);border-color:var(--blue);}
+.check svg{width:13px;height:13px;stroke:#fff;opacity:0;transition:opacity .15s;}
+.check.done svg{opacity:1;}
+.item-text{flex:1;font-size:14.5px;color:var(--ink);}
+.item-row.done .item-text{color:var(--muted);text-decoration:line-through;}
+.item-del{color:var(--muted);opacity:0;transition:opacity .2s;font-size:16px;padding:4px 8px;}
+.item-row:hover .item-del{opacity:1;}
+.item-del:hover{color:var(--warn);}
+.add-row{display:flex;gap:10px;margin-top:14px;}
+.add-row input{
+  flex:1;padding:11px 16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--mist);font-size:14px;outline:none;transition:all .2s;
+}
+.add-row input:focus{border-color:var(--blue-light);background:#fff;box-shadow:0 0 0 4px var(--sky);}
+.add-row button{
+  background:var(--navy);color:#fff;padding:0 20px;border-radius:12px;font-weight:600;font-size:13.5px;
+  transition:all .2s;
+}
+.add-row button:hover{background:var(--blue);}
+.empty{color:var(--muted);font-size:13.5px;padding:16px 4px;font-style:italic;}
+
+/* objectifs progress bars */
+.obj-row{padding:14px 0;border-bottom:1px solid var(--line);}
+.obj-row:last-child{border-bottom:none;}
+.obj-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.obj-top .name{font-size:14.5px;font-weight:600;color:var(--ink);}
+.obj-top .pct{font-size:13px;color:var(--blue);font-weight:700;}
+.obj-bar{height:8px;background:var(--mist);border-radius:10px;overflow:hidden;}
+.obj-fill{height:100%;background:linear-gradient(90deg,var(--blue-light),var(--blue));border-radius:10px;transition:width .4s ease;}
+.obj-slider{width:100%;margin-top:8px;accent-color:var(--blue);}
+.obj-actions{display:flex;justify-content:flex-end;margin-top:4px;}
+
+/* expenses */
+.exp-summary{display:flex;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.exp-pill{flex:1;min-width:140px;background:var(--mist);border:1px solid var(--line);border-radius:14px;padding:14px 18px;}
+.exp-pill .l{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px;text-transform:uppercase;}
+.exp-pill .n{font-family:'Fraunces',serif;font-size:22px;color:var(--navy);margin-top:4px;}
+.exp-pill.warn .n{color:var(--warn);}
+.exp-pill.ok .n{color:var(--ok);}
+.exp-table{width:100%;border-collapse:collapse;font-size:13.5px;}
+.exp-table th{text-align:left;color:var(--muted);font-weight:700;font-size:11px;letter-spacing:.3px;text-transform:uppercase;padding:8px 4px;border-bottom:2px solid var(--line);}
+.exp-table td{padding:11px 4px;border-bottom:1px solid var(--line);}
+.exp-cat{display:inline-block;padding:3px 10px;border-radius:100px;background:var(--sky);color:var(--blue);font-size:11.5px;font-weight:700;}
+.exp-form{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:10px;margin-top:16px;}
+.exp-form input,.exp-form select{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--mist);font-size:13.5px;outline:none;}
+.exp-form input:focus,.exp-form select:focus{border-color:var(--blue-light);background:#fff;}
+.budget-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.budget-row label{font-size:12.5px;color:var(--muted);font-weight:600;}
+.budget-row input{width:130px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);font-size:13.5px;}
+
+/* views: notes / planning / calc / calendar */
+.view{display:none;}
+.view.active{display:block;}
+
+/* Notes */
+.notes-layout{display:grid;grid-template-columns:280px 1fr;gap:24px;}
+@media(max-width:840px){.notes-layout{grid-template-columns:1fr;}}
+.notes-list{max-height:520px;overflow-y:auto;}
+.note-card{padding:14px;border-radius:14px;border:1px solid var(--line);margin-bottom:10px;cursor:pointer;transition:all .2s;}
+.note-card:hover{border-color:var(--blue-light);background:var(--sky);}
+.note-card.active{border-color:var(--blue);background:var(--sky);}
+.note-card{position:relative;}
+.note-card .t{font-size:13.5px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:22px;}
+.note-card .p{font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.note-card .d{font-size:10.5px;color:var(--blue-light);margin-top:6px;font-weight:700;}
+.note-del{position:absolute;top:12px;right:12px;color:var(--muted);opacity:1;transition:all .2s;font-size:15px;padding:3px 7px;border-radius:6px;background:var(--mist);}
+.note-del:hover{color:#fff;background:var(--warn);}
+#noteTitle{width:100%;font-size:20px;font-family:'Fraunces',serif;font-weight:600;color:var(--navy);border:none;outline:none;margin-bottom:12px;background:transparent;}
+#noteBody{width:100%;min-height:400px;border:none;outline:none;font-size:14.5px;line-height:1.7;color:var(--ink);background:transparent;resize:vertical;}
+.save-indicator{font-size:11.5px;color:var(--ok);opacity:0;transition:opacity .3s;font-weight:600;}
+.save-indicator.show{opacity:1;}
+
+/* Planning */
+.plan-slot{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);}
+.plan-slot .time{font-size:12.5px;font-weight:700;color:var(--blue);}
+.plan-slot input[type=text]{border:none;background:transparent;font-size:14px;outline:none;padding:6px 0;}
+.plan-form{display:grid;grid-template-columns:110px 1fr auto;gap:10px;margin-top:16px;}
+.plan-form input{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--mist);font-size:13.5px;}
+
+/* Calc */
+.calc-grid{display:grid;grid-template-columns:280px 1fr;gap:26px;}
+@media(max-width:840px){.calc-grid{grid-template-columns:1fr;}}
+.calculator{background:var(--navy);border-radius:20px;padding:20px;color:#fff;}
+.calc-screen{background:rgba(255,255,255,.06);border-radius:14px;padding:20px 18px;text-align:right;margin-bottom:14px;min-height:78px;display:flex;flex-direction:column;justify-content:flex-end;}
+.calc-screen .prev{font-size:12px;color:rgba(255,255,255,.5);min-height:16px;}
+.calc-screen .curr{font-family:'Fraunces',serif;font-size:30px;font-weight:600;word-break:break-all;}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.calc-keys button{
+  padding:16px 0;border-radius:12px;background:rgba(255,255,255,.06);color:#fff;
+  font-size:16px;font-weight:600;transition:all .15s;
+}
+.calc-keys button:hover{background:rgba(255,255,255,.16);}
+.calc-keys button.op{background:var(--blue);}
+.calc-keys button.op:hover{background:var(--blue-light);}
+.calc-keys button.eq{background:var(--blue-light);grid-row:span 2;}
+.calc-keys button.zero{grid-column:span 2;}
+.calc-keys button.clear{color:var(--warn);}
+.bars{display:flex;align-items:flex-end;gap:12px;height:180px;padding-top:10px;}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.bar-item .bar{width:100%;max-width:38px;background:linear-gradient(180deg,var(--blue-light),var(--blue));border-radius:8px 8px 0 0;transition:height .5s ease;min-height:4px;}
+.bar-item .lab{font-size:10.5px;color:var(--muted);margin-top:8px;font-weight:700;text-align:center;}
+.bar-item .val{font-size:11px;color:var(--navy);font-weight:700;margin-bottom:4px;}
+
+/* Calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.cal-head .month{font-family:'Fraunces',serif;font-size:20px;color:var(--navy);font-weight:600;text-transform:capitalize;}
+.cal-nav{display:flex;gap:8px;}
+.cal-nav button{width:34px;height:34px;border-radius:10px;background:var(--mist);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.cal-nav button:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cal-dow{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;padding-bottom:8px;letter-spacing:.4px;}
+.cal-day{
+  aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:1px solid var(--line);font-size:13px;color:var(--ink);position:relative;background:var(--mist);
+  transition:all .2s;cursor:default;
+}
+.cal-day.today{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700;}
+.cal-day.selected{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light) inset;cursor:pointer;}
+.cal-day:not(.empty){cursor:pointer;}
+.cal-day:not(.empty):hover{border-color:var(--blue-light);transform:translateY(-1px);}
+.cal-day.empty{background:transparent;border:none;}
+.cal-day .dots{display:flex;gap:3px;margin-top:4px;}
+.cal-day .dot{width:5px;height:5px;border-radius:50%;}
+.dot.d-note{background:var(--blue-light);}
+.dot.d-proj{background:var(--ok);}
+.dot.d-exp{background:var(--warn);}
+.dot.d-event{background:var(--navy);}
+
+.day-panel{margin-top:26px;border-top:1px solid var(--line);padding-top:22px;}
+.day-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.day-panel-head h4{font-family:'Fraunces',serif;font-size:17px;color:var(--navy);text-transform:capitalize;}
+.event-row{display:flex;align-items:center;gap:12px;padding:11px 4px;border-bottom:1px solid var(--line);}
+.event-row:last-child{border-bottom:none;}
+.event-time{font-size:12.5px;font-weight:700;color:var(--blue);background:var(--sky);padding:4px 10px;border-radius:100px;flex-shrink:0;min-width:64px;text-align:center;}
+.event-title{flex:1;font-size:14px;color:var(--ink);}
+.event-form{display:grid;grid-template-columns:110px 1fr auto;gap:10px;margin-top:14px;}
+.event-form input{padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--mist);font-size:13.5px;}
+
+/* Bilan / summary generator */
+.bilan-box{
+  background:linear-gradient(135deg,var(--navy) 0%, var(--blue-deep) 100%);
+  border-radius:var(--radius);padding:32px;color:#fff;margin-top:6px;
+}
+.bilan-box h3{font-size:19px;font-weight:600;display:flex;align-items:center;gap:10px;}
+.bilan-box p.d{color:rgba(255,255,255,.65);font-size:13px;margin-top:6px;}
+#bilanOutput{
+  margin-top:18px;background:rgba(255,255,255,.07);border-radius:14px;padding:20px;
+  font-size:13.5px;line-height:1.8;white-space:pre-wrap;display:none;
+}
+.bilan-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.btn-primary{background:#fff;color:var(--navy);padding:12px 22px;border-radius:12px;font-weight:700;font-size:13.5px;transition:all .2s;}
+.btn-primary:hover{background:var(--blue-light);color:#fff;transform:translateY(-2px);}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;font-size:13.5px;transition:all .2s;border:1px solid rgba(255,255,255,.2);}
+.btn-ghost:hover{background:rgba(255,255,255,.2);}
+
+/* toast */
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--navy);color:#fff;padding:13px 24px;border-radius:100px;font-size:13.5px;font-weight:600;
+  opacity:0;pointer-events:none;transition:all .35s ease;box-shadow:var(--shadow);z-index:300;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== Zone d'impression PDF (masquée à l'écran) ===== */
+.pdf-print-area{display:none;}
+@media print{
+  body *{visibility:hidden;}
+  .pdf-print-area, .pdf-print-area *{visibility:visible;}
+  .pdf-print-area{display:block !important;position:absolute;top:0;left:0;width:100%;padding:30px;}
+  @page{margin:16mm;}
+}
+.pdf-head{display:flex;align-items:center;gap:14px;border-bottom:3px solid var(--navy);padding-bottom:18px;margin-bottom:24px;}
+.pdf-mark{width:42px;height:42px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:600;font-size:20px;}
+.pdf-head h1{font-family:'Fraunces',serif;font-size:22px;color:var(--navy);}
+.pdf-head .sub{font-size:12.5px;color:var(--muted);margin-top:2px;text-transform:capitalize;}
+.pdf-section{margin-bottom:20px;}
+.pdf-section h2{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px;}
+.pdf-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line);}
+.pdf-row .tag{font-size:10.5px;color:#fff;background:var(--blue);padding:2px 8px;border-radius:100px;margin-left:6px;}
+.pdf-empty{font-size:12.5px;color:var(--muted);font-style:italic;}
+.pdf-summary{display:flex;gap:14px;margin-bottom:22px;}
+.pdf-summary div{flex:1;background:var(--mist);border-radius:10px;padding:12px;text-align:center;}
+.pdf-summary .n{font-family:'Fraunces',serif;font-size:19px;color:var(--navy);}
+.pdf-summary .l{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.pdf-footer{margin-top:26px;font-size:11px;color:var(--muted);text-align:center;}
+
+/* mobile nav labels hidden on very small screens handled via grid already */
+@media(max-width:700px){
+  .shell{grid-template-columns:74px 1fr;}
+  .main{padding:26px 18px 50px;}
+  .navbtn .lbl{display:none;}
+  .navbtn{width:48px;height:48px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-mark"><span>B</span></div>
+    <h1>BILAN</h1>
+    <p class="sub">Votre tableau de bord premium pour faire le point sur chaque journée — notes, planification, objectifs et dépenses réunis en un seul endroit.</p>
+    <button class="gbtn" onclick="openGooglePicker()">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.9 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.5 29.6 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.9-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.7 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 6.5 29.6 4.5 24 4.5 16 4.5 9.1 8.9 6.3 14.7z"/><path fill="#4CAF50" d="M24 44.5c5.5 0 10.4-1.9 14.1-5.1l-6.5-5.5c-2 1.4-4.6 2.3-7.6 2.3-5.4 0-9.9-3.6-11.5-8.5l-6.5 5C9 39.9 16 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.7 2.1-2 3.9-3.7 5.2l6.5 5.5C41.9 35.7 44.5 30.3 44.5 24c0-1.2-.1-2.4-.9-3.5z"/></svg>
+      Continuer avec Google
+    </button>
+    <div class="login-divider">accès rapide et sécurisé</div>
+    <p class="login-note">En continuant, vous acceptez que BILAN enregistre vos données localement sur cet appareil.</p>
+  </div>
+</div>
+
+<!-- Google account chooser simulation -->
+<div id="gPicker">
+  <div class="gpicker-box">
+    <div class="gpicker-head">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.9 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.6 5.5 29.6 3.5 24 3.5 12.7 3.5 3.5 12.7 3.5 24S12.7 44.5 24 44.5 44.5 35.3 44.5 24c0-1.2-.1-2.4-.9-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.7 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.6 6.5 29.6 4.5 24 4.5 16 4.5 9.1 8.9 6.3 14.7z"/><path fill="#4CAF50" d="M24 44.5c5.5 0 10.4-1.9 14.1-5.1l-6.5-5.5c-2 1.4-4.6 2.3-7.6 2.3-5.4 0-9.9-3.6-11.5-8.5l-6.5 5C9 39.9 16 44.5 24 44.5z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.7 2.1-2 3.9-3.7 5.2l6.5 5.5C41.9 35.7 44.5 30.3 44.5 24c0-1.2-.1-2.4-.9-3.5z"/></svg>
+      <span>Choisir un compte</span>
+    </div>
+    <div class="gpicker-account" onclick="loginWithGoogle()">
+      <div class="gpicker-avatar">A</div>
+      <div>
+        <div class="gpicker-name">Ezéchiel Winner</div>
+        <div class="gpicker-email">Akaezechielinner@gmail.com</div>
+      </div>
+    </div>
+    <div class="gpicker-footer">Pour continuer, BILAN aura accès à votre nom et votre adresse e-mail.</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app">
+<div class="shell">
+  <!-- SIDEBAR -->
+  <nav class="sidenav">
+    <div class="logo"><span>B</span></div>
+
+    <button class="navbtn active" data-view="dashboard" onclick="switchView('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+      <span class="lbl">Accueil</span>
+    </button>
+    <button class="navbtn" data-view="notes" onclick="switchView('notes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 4h13l3 3v13H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+      <span class="lbl">Notes</span>
+    </button>
+    <button class="navbtn" data-view="planning" onclick="switchView('planning')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      <span class="lbl">Plan</span>
+    </button>
+    <button class="navbtn" data-view="calc" onclick="switchView('calc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M7 11h1M11 11h1M15 11h1M7 15h1M11 15h1M15 15h1M7 19h1M11 19h1M15 19h1"/></svg>
+      <span class="lbl">Calcul</span>
+    </button>
+    <button class="navbtn" data-view="calendar" onclick="switchView('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v6M16 2v6"/></svg>
+      <span class="lbl">Agenda</span>
+    </button>
+
+    <div class="spacer"></div>
+    <div class="avatar-mini" id="sideAvatar">A</div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="greeting">Bonjour</h1>
+        <div class="date-line" id="todayDate"></div>
+      </div>
+      <div class="topbar-right">
+        <div class="userpill">
+          <div class="av" id="topAvatar">A</div>
+          <span id="topName">Ezéchiel</span>
+        </div>
+        <div class="logout" onclick="logout()">Se déconnecter</div>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD VIEW ===== -->
+    <section class="view active" id="view-dashboard">
+
+      <div class="hero">
+        <div class="hero-card">
+          <div class="ring-wrap">
+            <svg width="132" height="132" viewBox="0 0 132 132">
+              <circle cx="66" cy="66" r="56" stroke="#EAF1FF" stroke-width="12" fill="none"/>
+              <circle id="ringProgress" cx="66" cy="66" r="56" stroke="url(#gradRing)" stroke-width="12" fill="none"
+                stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"
+                transform="rotate(-90 66 66)" style="transition:stroke-dashoffset .6s ease"/>
+              <defs><linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#5B9BFF"/><stop offset="100%" stop-color="#2557D6"/>
+              </linearGradient></defs>
+              <text x="66" y="60" text-anchor="middle" font-family="Fraunces, serif" font-size="26" font-weight="600" fill="#0B1F3A" id="ringPct">0%</text>
+              <text x="66" y="79" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#5D6B85">du jour</text>
+            </svg>
+            <div class="ring-copy">
+              <div class="eyebrow">Point du jour</div>
+              <h2>Votre progression</h2>
+              <p>Calculée automatiquement à partir de vos projets terminés et de l'avancement de vos objectifs.</p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <div class="stat-grid" id="statGrid">
+            <div class="stat-mini"><div class="n" id="statProj">0/0</div><div class="l">PROJETS</div></div>
+            <div class="stat-mini"><div class="n" id="statObj">0%</div><div class="l">OBJECTIFS</div></div>
+            <div class="stat-mini"><div class="n" id="statExp">0</div><div class="l">FCFA DÉPENSÉS</div></div>
+            <div class="stat-mini"><div class="n" id="statBudget">0</div><div class="l">BUDGET RESTANT</div></div>
+            <div class="stat-mini"><div class="n" id="statNotes">0</div><div class="l">NOTES DU JOUR</div></div>
+            <div class="stat-mini"><div class="n" id="statPlan">0</div><div class="l">CRÉNEAUX PLANIFIÉS</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Projets -->
+        <div class="section">
+          <div class="section-head">
+            <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Mes projets du jour</h3>
+          </div>
+          <div id="projList"></div>
+          <div class="add-row">
+            <input type="text" id="projInput" placeholder="Ajouter un projet du jour…" onkeydown="if(event.key==='Enter')addProj()">
+            <button onclick="addProj()">Ajouter</button>
+          </div>
+        </div>
+
+        <!-- Objectifs -->
+        <div class="section">
+          <div class="section-head">
+            <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Mes objectifs</h3>
+          </div>
+          <div id="objList"></div>
+          <div class="add-row">
+            <input type="text" id="objInput" placeholder="Ajouter un objectif…" onkeydown="if(event.key==='Enter')addObj()">
+            <button onclick="addObj()">Ajouter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dépenses full width -->
+      <div class="section">
+        <div class="section-head">
+          <h3><svg class="ic" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Mes dépenses</h3>
+        </div>
+        <div class="budget-row">
+          <label>Budget du jour (FCFA)</label>
+          <input type="number" id="budgetInput" placeholder="ex: 15000" oninput="saveBudget()">
+        </div>
+        <div class="exp-summary">
+          <div class="exp-pill"><div class="l">Total dépensé</div><div class="n" id="expTotal">0 FCFA</div></div>
+          <div class="exp-pill ok" id="expRemainPill"><div class="l">Reste disponible</div><div class="n" id="expRemain">0 FCFA</div></div>
+          <div class="exp-pill"><div class="l">Nombre de dépenses</div><div class="n" id="expCount">0</div></div>
+        </div>
+        <table class="exp-table">
+          <thead><tr><th>Libellé</th><th>Catégorie</th><th>Montant</th><th></th></tr></thead>
+          <tbody id="expTable"></tbody>
+        </table>
+        <div class="exp-form">
+          <input type="text" id="expLabel" placeholder="ex: Transport, repas…">
+          <select id="expCat">
+            <option>Transport</option><option>Repas</option><option>Matériel</option>
+            <option>Communication</option><option>Loisirs</option><option>Autre</option>
+          </select>
+          <input type="number" id="expAmount" placeholder="Montant FCFA">
+          <button class="mini-btn" onclick="addExpense()">+ Ajouter</button>
+        </div>
+      </div>
+
+      <!-- Bilan generator -->
+      <div class="bilan-box">
+        <h3>✦ Générer mon bilan automatique</h3>
+        <p class="d">BILAN compile automatiquement vos projets, objectifs, dépenses et notes du jour en une synthèse prête à partager.</p>
+        <div class="bilan-actions">
+          <button class="btn-primary" onclick="genererBilan()">Générer mon bilan du jour</button>
+          <button class="btn-ghost" onclick="copierBilan()">Copier le texte</button>
+          <button class="btn-ghost" onclick="telechargerBilanPDF()">⬇ Télécharger en PDF</button>
+        </div>
+        <div id="bilanOutput"></div>
+      </div>
+
+    </section>
+
+    <!-- ===== NOTES VIEW ===== -->
+    <section class="view" id="view-notes">
+      <div class="section">
+        <div class="section-head">
+          <h3>Mes notes</h3>
+          <button class="mini-btn" onclick="newNote()">+ Nouvelle note</button>
+        </div>
+        <div class="notes-layout">
+          <div class="notes-list" id="notesList"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <input id="noteTitle" placeholder="Titre de la note" oninput="autoSaveNote()" style="flex:1;">
+              <button class="mini-btn" style="background:#FBE9E4;color:var(--warn);white-space:nowrap;" onclick="deleteActiveNote()">🗑 Supprimer</button>
+            </div>
+            <textarea id="noteBody" placeholder="Écrivez ici… tout est sauvegardé automatiquement." oninput="autoSaveNote()"></textarea>
+            <div class="save-indicator" id="saveIndicator">✓ Sauvegardé automatiquement</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PLANNING VIEW ===== -->
+    <section class="view" id="view-planning">
+      <div class="section">
+        <div class="section-head"><h3>Planification de la journée</h3></div>
+        <div id="planList"></div>
+        <div class="plan-form">
+          <input type="time" id="planTime">
+          <input type="text" id="planTask" placeholder="Que devez-vous faire à cette heure ?" onkeydown="if(event.key==='Enter')addPlan()">
+          <button class="mini-btn" onclick="addPlan()">+ Ajouter</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CALC VIEW ===== -->
+    <section class="view" id="view-calc">
+      <div class="section">
+        <div class="section-head"><h3>Calcul rapide & analyse des dépenses</h3></div>
+        <div class="calc-grid">
+          <div class="calculator">
+            <div class="calc-screen">
+              <div class="prev" id="calcPrev">&nbsp;</div>
+              <div class="curr" id="calcCurr">0</div>
+            </div>
+            <div class="calc-keys">
+              <button class="clear" onclick="calcClear()">C</button>
+              <button onclick="calcSign()">±</button>
+              <button onclick="calcPercent()">%</button>
+              <button class="op" onclick="calcOp('÷')">÷</button>
+              <button onclick="calcNum('7')">7</button><button onclick="calcNum('8')">8</button><button onclick="calcNum('9')">9</button>
+              <button class="op" onclick="calcOp('×')">×</button>
+              <button onclick="calcNum('4')">4</button><button onclick="calcNum('5')">5</button><button onclick="calcNum('6')">6</button>
+              <button class="op" onclick="calcOp('-')">−</button>
+              <button onclick="calcNum('1')">1</button><button onclick="calcNum('2')">2</button><button onclick="calcNum('3')">3</button>
+              <button class="op" onclick="calcOp('+')">+</button>
+              <button class="zero" onclick="calcNum('0')">0</button><button onclick="calcNum('.')">.</button>
+              <button class="eq" onclick="calcEquals()">=</button>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:15px;color:var(--navy);margin-bottom:6px;">Répartition des dépenses par catégorie</h3>
+            <p style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Mis à jour automatiquement selon vos dépenses saisies aujourd'hui.</p>
+            <div class="bars" id="expenseBars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CALENDAR VIEW ===== -->
+    <section class="view" id="view-calendar">
+      <div class="section">
+        <div class="cal-head">
+          <div class="month" id="calMonthLabel"></div>
+          <div class="cal-nav">
+            <button onclick="calMove(-1)">‹</button>
+            <button onclick="calMove(0)">Aujourd'hui</button>
+            <button onclick="calMove(1)">›</button>
+          </div>
+        </div>
+        <div class="cal-grid" id="calDow"></div>
+        <div class="cal-grid" id="calGrid" style="margin-top:6px;"></div>
+        <div style="display:flex;gap:18px;margin-top:20px;font-size:12px;color:var(--muted);">
+          <div style="display:flex;align-items:center;gap:6px;"><span class="dot d-note" style="width:8px;height:8px;border-radius:50%;display:inline-block;"></span>Notes</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span class="dot d-proj" style="width:8px;height:8px;border-radius:50%;display:inline-block;"></span>Projets</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span class="dot d-exp" style="width:8px;height:8px;border-radius:50%;display:inline-block;"></span>Dépenses</div>
+          <div style="display:flex;align-items:center;gap:6px;"><span class="dot d-event" style="width:8px;height:8px;border-radius:50%;display:inline-block;"></span>Événements</div>
+        </div>
+
+        <div class="day-panel">
+          <div class="day-panel-head">
+            <h4 id="dayPanelLabel">Événements du jour</h4>
+          </div>
+          <div id="dayEventsList"></div>
+          <div class="event-form">
+            <input type="time" id="eventTime">
+            <input type="text" id="eventTitle" placeholder="Titre de l'événement (ex: Appel client, RDV…)" onkeydown="if(event.key==='Enter')addEvent()">
+            <button class="mini-btn" onclick="addEvent()">+ Programmer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+<div id="toast"></div>
+<div class="pdf-print-area" id="pdfPrintArea"></div>
+
+<script>
+/* ============================================================
+   BILAN — Logique application (localStorage, 100% automatisé)
+   ============================================================ */
+
+const todayKey = () => new Date().toISOString().slice(0,10);
+let today = todayKey();
+
+function loadDB(){
+  let db = JSON.parse(localStorage.getItem('bilan_db') || '{}');
+  if(!db.days) db.days = {};
+  if(!db.objectifs) db.objectifs = []; // persist across days
+  if(!db.notes) db.notes = [];
+  if(!db.events) db.events = {}; // { 'YYYY-MM-DD': [{id, time, title}] }
+  if(!db.user) db.user = null;
+  if(!db.days[today]) db.days[today] = { projets:[], depenses:[], planning:[], budget:null };
+  return db;
+}
+let DB = loadDB();
+function saveDB(){ localStorage.setItem('bilan_db', JSON.stringify(DB)); }
+function day(){ return DB.days[today]; }
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---------- AUTH (simulation locale — pas d'OAuth réel) ---------- */
+function openGooglePicker(){
+  document.getElementById('gPicker').classList.add('show');
+}
+function loginWithGoogle(){
+  DB.user = { name:'Ezéchiel Winner', email:'Akaezechielinner@gmail.com', initial:'E' };
+  saveDB();
+  document.getElementById('gPicker').classList.remove('show');
+  document.getElementById('loginScreen').classList.add('hide');
+  setTimeout(()=>{ document.getElementById('app').classList.add('show'); initApp(); }, 200);
+  toast('Connecté avec Google — bienvenue !');
+}
+function logout(){
+  document.getElementById('app').classList.remove('show');
+  setTimeout(()=>{ document.getElementById('loginScreen').classList.remove('hide'); }, 300);
+}
+
+/* auto-login if already signed in previously */
+function checkSession(){
+  if(DB.user){
+    document.getElementById('loginScreen').classList.add('hide');
+    setTimeout(()=>{ document.getElementById('app').classList.add('show'); initApp(); }, 150);
+  }
+}
+
+/* ---------- INIT ---------- */
+function initApp(){
+  const u = DB.user || {name:'Ezéchiel Winner', initial:'E'};
+  document.getElementById('topName').textContent = u.name.split(' ')[0];
+  document.getElementById('topAvatar').textContent = u.initial;
+  document.getElementById('sideAvatar').textContent = u.initial;
+
+  const h = new Date().getHours();
+  document.getElementById('greeting').textContent = h<12 ? 'Bonjour' : h<18 ? 'Bon après-midi' : 'Bonsoir';
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  renderProjets(); renderObjectifs(); renderDepenses(); renderNotesList();
+  renderPlanning(); renderCalendar(); refreshDashboardStats();
+  document.getElementById('budgetInput').value = day().budget ?? '';
+}
+
+/* ---------- NAV ---------- */
+function switchView(name){
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  if(name==='calc') renderExpenseBars();
+  if(name==='calendar') renderCalendar();
+}
+
+/* ---------- PROJETS ---------- */
+function renderProjets(){
+  const list = document.getElementById('projList');
+  const projets = day().projets;
+  list.innerHTML = projets.length ? '' : '<div class="empty">Aucun projet pour aujourd\'hui. Ajoutez-en un ci-dessous.</div>';
+  projets.forEach((p,i)=>{
+    const row = document.createElement('div');
+    row.className = 'item-row' + (p.done?' done':'');
+    row.innerHTML = `
+      <div class="check ${p.done?'done':''}" onclick="toggleProj(${i})"><svg viewBox="0 0 24 24" fill="none" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <div class="item-text">${escapeHtml(p.text)}</div>
+      <div class="item-del" onclick="delProj(${i})">✕</div>`;
+    list.appendChild(row);
+  });
+}
+function addProj(){
+  const input = document.getElementById('projInput');
+  if(!input.value.trim()) return;
+  day().projets.push({text:input.value.trim(), done:false});
+  input.value=''; saveDB(); renderProjets(); refreshDashboardStats(); toast('Projet ajouté');
+}
+function toggleProj(i){ day().projets[i].done = !day().projets[i].done; saveDB(); renderProjets(); refreshDashboardStats(); }
+function delProj(i){ day().projets.splice(i,1); saveDB(); renderProjets(); refreshDashboardStats(); }
+
+/* ---------- OBJECTIFS (persistants) ---------- */
+function renderObjectifs(){
+  const list = document.getElementById('objList');
+  const objs = DB.objectifs;
+  list.innerHTML = objs.length ? '' : '<div class="empty">Aucun objectif défini. Ajoutez votre premier objectif.</div>';
+  objs.forEach((o,i)=>{
+    const row = document.createElement('div');
+    row.className = 'obj-row';
+    row.innerHTML = `
+      <div class="obj-top"><span class="name">${escapeHtml(o.text)}</span><span class="pct">${o.progress}%</span></div>
+      <div class="obj-bar"><div class="obj-fill" style="width:${o.progress}%"></div></div>
+      <input type="range" min="0" max="100" value="${o.progress}" class="obj-slider" oninput="updateObj(${i}, this.value)">
+      <div class="obj-actions"><div class="item-del" style="opacity:1" onclick="delObj(${i})">✕ retirer</div></div>`;
+    list.appendChild(row);
+  });
+}
+function addObj(){
+  const input = document.getElementById('objInput');
+  if(!input.value.trim()) return;
+  DB.objectifs.push({text:input.value.trim(), progress:0});
+  input.value=''; saveDB(); renderObjectifs(); refreshDashboardStats(); toast('Objectif ajouté');
+}
+function updateObj(i,val){ DB.objectifs[i].progress = parseInt(val); saveDB(); renderObjectifs(); refreshDashboardStats(); }
+function delObj(i){ DB.objectifs.splice(i,1); saveDB(); renderObjectifs(); refreshDashboardStats(); }
+
+/* ---------- DEPENSES ---------- */
+function renderDepenses(){
+  const tbody = document.getElementById('expTable');
+  const exps = day().depenses;
+  tbody.innerHTML = exps.length ? '' : '<tr><td colspan="4" class="empty">Aucune dépense enregistrée aujourd\'hui.</td></tr>';
+  let total = 0;
+  exps.forEach((e,i)=>{
+    total += e.amount;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(e.label)}</td><td><span class="exp-cat">${e.cat}</span></td><td>${fmt(e.amount)} FCFA</td>
+      <td style="text-align:right"><span class="item-del" style="opacity:1" onclick="delExp(${i})">✕</span></td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('expTotal').textContent = fmt(total)+' FCFA';
+  document.getElementById('expCount').textContent = exps.length;
+  const budget = day().budget;
+  const remainPill = document.getElementById('expRemainPill');
+  if(budget!=null && budget>0){
+    const remain = budget - total;
+    document.getElementById('expRemain').textContent = fmt(remain)+' FCFA';
+    remainPill.classList.toggle('warn', remain<0);
+    remainPill.classList.toggle('ok', remain>=0);
+  } else {
+    document.getElementById('expRemain').textContent = '—';
+  }
+}
+function addExpense(){
+  const label = document.getElementById('expLabel');
+  const cat = document.getElementById('expCat');
+  const amount = document.getElementById('expAmount');
+  const val = parseFloat(amount.value);
+  if(!label.value.trim() || !val || val<=0) { toast('Renseignez un libellé et un montant valide'); return; }
+  day().depenses.push({label:label.value.trim(), cat:cat.value, amount:val});
+  label.value=''; amount.value='';
+  saveDB(); renderDepenses(); refreshDashboardStats(); renderExpenseBars(); toast('Dépense ajoutée');
+}
+function delExp(i){ day().depenses.splice(i,1); saveDB(); renderDepenses(); refreshDashboardStats(); renderExpenseBars(); }
+function saveBudget(){
+  const v = parseFloat(document.getElementById('budgetInput').value);
+  day().budget = isNaN(v) ? null : v;
+  saveDB(); renderDepenses(); refreshDashboardStats();
+}
+
+/* ---------- NOTES ---------- */
+let activeNoteId = null;
+function renderNotesList(){
+  const list = document.getElementById('notesList');
+  const notes = [...DB.notes].sort((a,b)=>b.updated-a.updated);
+  list.innerHTML = notes.length ? '' : '<div class="empty">Aucune note. Créez-en une.</div>';
+  notes.forEach(n=>{
+    const card = document.createElement('div');
+    card.className = 'note-card' + (n.id===activeNoteId?' active':'');
+    card.onclick = ()=>openNote(n.id);
+    card.innerHTML = `<div class="note-del" onclick="delNote(event, ${n.id})">✕</div><div class="t">${escapeHtml(n.title||'Sans titre')}</div><div class="p">${escapeHtml((n.body||'').slice(0,40))}</div><div class="d">${new Date(n.updated).toLocaleDateString('fr-FR')}</div>`;
+    list.appendChild(card);
+  });
+}
+function delNote(evt, id){
+  evt.stopPropagation();
+  if(!confirm('Supprimer définitivement cette note ?')) return;
+  DB.notes = DB.notes.filter(n=>n.id!==id);
+  if(activeNoteId===id){
+    activeNoteId = null;
+    document.getElementById('noteTitle').value='';
+    document.getElementById('noteBody').value='';
+  }
+  saveDB(); renderNotesList(); refreshDashboardStats();
+  toast('Note supprimée');
+}
+function deleteActiveNote(){
+  if(activeNoteId===null){ toast('Aucune note ouverte à supprimer'); return; }
+  if(!confirm('Supprimer définitivement cette note ?')) return;
+  DB.notes = DB.notes.filter(n=>n.id!==activeNoteId);
+  activeNoteId = null;
+  document.getElementById('noteTitle').value='';
+  document.getElementById('noteBody').value='';
+  saveDB(); renderNotesList(); refreshDashboardStats();
+  toast('Note supprimée');
+}
+function newNote(){
+  const n = {id: Date.now(), title:'', body:'', updated: Date.now()};
+  DB.notes.push(n); activeNoteId = n.id; saveDB(); renderNotesList(); openNote(n.id);
+}
+function openNote(id){
+  activeNoteId = id;
+  const n = DB.notes.find(x=>x.id===id);
+  document.getElementById('noteTitle').value = n.title;
+  document.getElementById('noteBody').value = n.body;
+  renderNotesList();
+}
+let noteSaveTimer;
+function autoSaveNote(){
+  if(activeNoteId===null){ newNote(); }
+  const n = DB.notes.find(x=>x.id===activeNoteId);
+  n.title = document.getElementById('noteTitle').value;
+  n.body = document.getElementById('noteBody').value;
+  n.updated = Date.now();
+  clearTimeout(noteSaveTimer);
+  noteSaveTimer = setTimeout(()=>{
+    saveDB(); renderNotesList(); refreshDashboardStats();
+    const ind = document.getElementById('saveIndicator');
+    ind.classList.add('show');
+    setTimeout(()=>ind.classList.remove('show'), 1500);
+  }, 500);
+}
+function todaysNotesCount(){
+  return DB.notes.filter(n=> new Date(n.updated).toISOString().slice(0,10)===today).length;
+}
+
+/* ---------- PLANNING ---------- */
+function renderPlanning(){
+  const list = document.getElementById('planList');
+  const items = [...day().planning].sort((a,b)=>a.time.localeCompare(b.time));
+  list.innerHTML = items.length ? '' : '<div class="empty">Aucun créneau planifié. Structurez votre journée ci-dessous.</div>';
+  items.forEach((p)=>{
+    const realIndex = day().planning.indexOf(p);
+    const row = document.createElement('div');
+    row.className = 'plan-slot';
+    row.innerHTML = `<div class="time">${p.time}</div><input type="text" value="${escapeHtml(p.task)}" onchange="editPlan(${realIndex}, this.value)"><div class="item-del" style="opacity:1" onclick="delPlan(${realIndex})">✕</div>`;
+    list.appendChild(row);
+  });
+}
+function addPlan(){
+  const time = document.getElementById('planTime');
+  const task = document.getElementById('planTask');
+  if(!time.value || !task.value.trim()){ toast('Indiquez une heure et une tâche'); return; }
+  day().planning.push({time:time.value, task:task.value.trim()});
+  task.value='';
+  saveDB(); renderPlanning(); refreshDashboardStats(); toast('Créneau ajouté');
+}
+function editPlan(i,val){ day().planning[i].task = val; saveDB(); }
+function delPlan(i){ day().planning.splice(i,1); saveDB(); renderPlanning(); refreshDashboardStats(); }
+
+/* ---------- CALCULATRICE ---------- */
+let calcState = {curr:'0', prev:'', op:null, reset:false};
+function calcRender(){
+  document.getElementById('calcCurr').textContent = calcState.curr;
+  document.getElementById('calcPrev').textContent = calcState.prev ? `${calcState.prev} ${calcState.op}` : '\u00A0';
+}
+function calcNum(n){
+  if(calcState.reset){ calcState.curr = ''; calcState.reset=false; }
+  if(n==='.' && calcState.curr.includes('.')) return;
+  calcState.curr = calcState.curr==='0' && n!=='.' ? n : calcState.curr + n;
+  calcRender();
+}
+function calcOp(op){
+  if(calcState.op && !calcState.reset) calcEquals();
+  calcState.prev = calcState.curr; calcState.op = op; calcState.reset = true;
+  calcRender();
+}
+function calcEquals(){
+  if(!calcState.op) return;
+  const a = parseFloat(calcState.prev), b = parseFloat(calcState.curr);
+  let r = 0;
+  switch(calcState.op){
+    case '+': r = a+b; break; case '-': r = a-b; break;
+    case '×': r = a*b; break; case '÷': r = b===0 ? 0 : a/b; break;
+  }
+  calcState.curr = String(Math.round(r*10000)/10000);
+  calcState.prev=''; calcState.op=null; calcState.reset=true;
+  calcRender();
+}
+function calcClear(){ calcState = {curr:'0', prev:'', op:null, reset:false}; calcRender(); }
+function calcSign(){ calcState.curr = String(parseFloat(calcState.curr)*-1); calcRender(); }
+function calcPercent(){ calcState.curr = String(parseFloat(calcState.curr)/100); calcRender(); }
+
+function renderExpenseBars(){
+  const cont = document.getElementById('expenseBars');
+  const cats = {};
+  day().depenses.forEach(e=>{ cats[e.cat] = (cats[e.cat]||0) + e.amount; });
+  const max = Math.max(...Object.values(cats), 1);
+  cont.innerHTML = '';
+  const entries = Object.entries(cats);
+  if(!entries.length){ cont.innerHTML = '<div class="empty">Ajoutez des dépenses pour voir la répartition.</div>'; return; }
+  entries.forEach(([cat,val])=>{
+    const el = document.createElement('div');
+    el.className = 'bar-item';
+    el.innerHTML = `<div class="val">${fmt(val)}</div><div class="bar" style="height:${(val/max*100)}%"></div><div class="lab">${cat}</div>`;
+    cont.appendChild(el);
+  });
+}
+
+/* ---------- CALENDRIER ---------- */
+let calCursor = new Date();
+let selectedDate = todayKey();
+function calMove(dir){
+  if(dir===0) calCursor = new Date();
+  else calCursor.setMonth(calCursor.getMonth()+dir);
+  renderCalendar();
+}
+function renderCalendar(){
+  const dow = document.getElementById('calDow');
+  dow.innerHTML = ['LUN','MAR','MER','JEU','VEN','SAM','DIM'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  const grid = document.getElementById('calGrid');
+  const label = document.getElementById('calMonthLabel');
+  label.textContent = calCursor.toLocaleDateString('fr-FR', {month:'long', year:'numeric'});
+
+  const y = calCursor.getFullYear(), m = calCursor.getMonth();
+  const firstDay = new Date(y,m,1);
+  let startOffset = firstDay.getDay()-1; if(startOffset<0) startOffset=6;
+  const daysInMonth = new Date(y,m+1,0).getDate();
+  const todayStr = todayKey();
+
+  grid.innerHTML = '';
+  for(let i=0;i<startOffset;i++){ grid.innerHTML += '<div class="cal-day empty"></div>'; }
+  for(let d=1; d<=daysInMonth; d++){
+    const dateStr = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayData = DB.days[dateStr];
+    let dots = '';
+    if(dayData){
+      if(DB.notes.some(n=>new Date(n.updated).toISOString().slice(0,10)===dateStr)) dots += '<span class="dot d-note"></span>';
+      if(dayData.projets && dayData.projets.length) dots += '<span class="dot d-proj"></span>';
+      if(dayData.depenses && dayData.depenses.length) dots += '<span class="dot d-exp"></span>';
+    }
+    if(DB.events[dateStr] && DB.events[dateStr].length) dots += '<span class="dot d-event"></span>';
+    const isToday = dateStr===todayStr;
+    const isSelected = dateStr===selectedDate;
+    const cell = document.createElement('div');
+    cell.className = `cal-day ${isToday?'today':''} ${isSelected?'selected':''}`;
+    cell.innerHTML = `<span>${d}</span><div class="dots">${dots}</div>`;
+    cell.onclick = ()=> selectDay(dateStr);
+    grid.appendChild(cell);
+  }
+  renderDayEvents();
+}
+function selectDay(dateStr){
+  selectedDate = dateStr;
+  renderCalendar();
+}
+function renderDayEvents(){
+  const label = document.getElementById('dayPanelLabel');
+  const list = document.getElementById('dayEventsList');
+  const d = new Date(selectedDate+'T00:00:00');
+  const isToday = selectedDate===todayKey();
+  label.textContent = (isToday ? "Aujourd'hui — " : '') + d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
+
+  const events = [...(DB.events[selectedDate]||[])].sort((a,b)=>a.time.localeCompare(b.time));
+  list.innerHTML = events.length ? '' : '<div class="empty">Aucun événement programmé ce jour-là.</div>';
+  events.forEach(ev=>{
+    const row = document.createElement('div');
+    row.className = 'event-row';
+    row.innerHTML = `<div class="event-time">${ev.time}</div><div class="event-title">${escapeHtml(ev.title)}</div><div class="item-del" style="opacity:1" onclick="delEvent('${ev.id}')">✕</div>`;
+    list.appendChild(row);
+  });
+}
+function addEvent(){
+  const time = document.getElementById('eventTime');
+  const title = document.getElementById('eventTitle');
+  if(!time.value || !title.value.trim()){ toast('Indiquez une heure et un titre'); return; }
+  if(!DB.events[selectedDate]) DB.events[selectedDate] = [];
+  DB.events[selectedDate].push({id: String(Date.now()), time: time.value, title: title.value.trim()});
+  title.value='';
+  saveDB(); renderCalendar(); refreshDashboardStats(); toast('Événement programmé dans votre agenda');
+}
+function delEvent(id){
+  DB.events[selectedDate] = (DB.events[selectedDate]||[]).filter(e=>e.id!==id);
+  saveDB(); renderCalendar(); refreshDashboardStats(); toast('Événement supprimé');
+}
+
+/* ---------- DASHBOARD STATS + PROGRESS RING ---------- */
+function refreshDashboardStats(){
+  const projets = day().projets;
+  const doneP = projets.filter(p=>p.done).length;
+  document.getElementById('statProj').textContent = `${doneP}/${projets.length}`;
+
+  const objs = DB.objectifs;
+  const avgObj = objs.length ? Math.round(objs.reduce((s,o)=>s+o.progress,0)/objs.length) : 0;
+  document.getElementById('statObj').textContent = avgObj+'%';
+
+  const total = day().depenses.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('statExp').textContent = fmt(total);
+  const budget = day().budget;
+  document.getElementById('statBudget').textContent = (budget!=null) ? fmt(Math.max(budget-total,0)) : '—';
+
+  document.getElementById('statNotes').textContent = todaysNotesCount();
+  document.getElementById('statPlan').textContent = day().planning.length;
+
+  // Progress ring: 50% weight tasks, 50% weight objectives
+  const projPct = projets.length ? (doneP/projets.length*100) : 0;
+  const globalPct = Math.round((projPct*0.5) + (avgObj*0.5));
+  const circumference = 352;
+  const offset = circumference - (circumference*globalPct/100);
+  document.getElementById('ringProgress').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = globalPct+'%';
+
+  renderCalendar();
+}
+
+/* ---------- GENERATION DE BILAN AUTOMATIQUE ---------- */
+function genererBilan(){
+  const projets = day().projets;
+  const doneP = projets.filter(p=>p.done).length;
+  const objs = DB.objectifs;
+  const total = day().depenses.reduce((s,e)=>s+e.amount,0);
+  const budget = day().budget;
+  const dateStr = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  let txt = `BILAN DU JOUR — ${dateStr}\n\n`;
+  txt += `PROJETS : ${doneP}/${projets.length} terminés\n`;
+  projets.forEach(p=> txt += `  ${p.done?'✔':'○'} ${p.text}\n`);
+  txt += `\nOBJECTIFS (progression moyenne) :\n`;
+  objs.forEach(o=> txt += `  • ${o.text} — ${o.progress}%\n`);
+  txt += `\nDÉPENSES : ${fmt(total)} FCFA dépensés`;
+  if(budget!=null) txt += ` sur un budget de ${fmt(budget)} FCFA (reste ${fmt(budget-total)} FCFA)`;
+  txt += `\n`;
+  day().depenses.forEach(e=> txt += `  • ${e.label} (${e.cat}) — ${fmt(e.amount)} FCFA\n`);
+  txt += `\nNOTES rédigées aujourd'hui : ${todaysNotesCount()}\n`;
+  txt += `CRÉNEAUX planifiés : ${day().planning.length}\n`;
+  const todaysEvents = (DB.events[today]||[]).sort((a,b)=>a.time.localeCompare(b.time));
+  txt += `\nÉVÉNEMENTS DE L'AGENDA :\n`;
+  txt += todaysEvents.length ? todaysEvents.map(e=>`  • ${e.time} — ${e.title}\n`).join('') : `  Aucun événement programmé.\n`;
+
+  const out = document.getElementById('bilanOutput');
+  out.style.display = 'block';
+  out.textContent = txt;
+  window._bilanText = txt;
+  toast('Bilan généré automatiquement');
+}
+function copierBilan(){
+  if(!window._bilanText){ toast('Générez d\'abord votre bilan'); return; }
+  navigator.clipboard.writeText(window._bilanText).then(()=> toast('Bilan copié dans le presse-papiers'));
+}
+
+/* ---------- TÉLÉCHARGEMENT AUTOMATIQUE DU BILAN EN PDF ---------- */
+function telechargerBilanPDF(){
+  const projets = day().projets;
+  const doneP = projets.filter(p=>p.done).length;
+  const objs = DB.objectifs;
+  const total = day().depenses.reduce((s,e)=>s+e.amount,0);
+  const budget = day().budget;
+  const dateStr = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const u = DB.user || {name:'Ezéchiel Winner'};
+
+  const projRows = projets.length ? projets.map(p=>
+    `<div class="pdf-row"><span>${p.done?'✔':'○'} ${escapeHtml(p.text)}</span>${p.done?'<span class="tag">Terminé</span>':''}</div>`
+  ).join('') : '<div class="pdf-empty">Aucun projet enregistré aujourd\'hui.</div>';
+
+  const objRows = objs.length ? objs.map(o=>
+    `<div class="pdf-row"><span>${escapeHtml(o.text)}</span><span>${o.progress}%</span></div>`
+  ).join('') : '<div class="pdf-empty">Aucun objectif défini.</div>';
+
+  const expRows = day().depenses.length ? day().depenses.map(e=>
+    `<div class="pdf-row"><span>${escapeHtml(e.label)} <span class="tag">${e.cat}</span></span><span>${fmt(e.amount)} FCFA</span></div>`
+  ).join('') : '<div class="pdf-empty">Aucune dépense enregistrée aujourd\'hui.</div>';
+
+  const planRows = day().planning.length ? [...day().planning].sort((a,b)=>a.time.localeCompare(b.time)).map(p=>
+    `<div class="pdf-row"><span>${p.time}</span><span>${escapeHtml(p.task)}</span></div>`
+  ).join('') : '<div class="pdf-empty">Aucun créneau planifié.</div>';
+
+  const eventRows = (DB.events[today]||[]).length ? [...DB.events[today]].sort((a,b)=>a.time.localeCompare(b.time)).map(e=>
+    `<div class="pdf-row"><span>${e.time}</span><span>${escapeHtml(e.title)}</span></div>`
+  ).join('') : '<div class="pdf-empty">Aucun événement programmé.</div>';
+
+  const avgObj = objs.length ? Math.round(objs.reduce((s,o)=>s+o.progress,0)/objs.length) : 0;
+
+  document.getElementById('pdfPrintArea').innerHTML = `
+    <div class="pdf-head">
+      <div class="pdf-mark">B</div>
+      <div><h1>Bilan du jour — ${u.name}</h1><div class="sub">${dateStr}</div></div>
+    </div>
+    <div class="pdf-summary">
+      <div><div class="n">${doneP}/${projets.length}</div><div class="l">Projets</div></div>
+      <div><div class="n">${avgObj}%</div><div class="l">Objectifs</div></div>
+      <div><div class="n">${fmt(total)}</div><div class="l">FCFA dépensés</div></div>
+      <div><div class="n">${budget!=null ? fmt(budget-total) : '—'}</div><div class="l">Budget restant</div></div>
+    </div>
+    <div class="pdf-section"><h2>Projets du jour</h2>${projRows}</div>
+    <div class="pdf-section"><h2>Objectifs</h2>${objRows}</div>
+    <div class="pdf-section"><h2>Dépenses</h2>${expRows}</div>
+    <div class="pdf-section"><h2>Planification</h2>${planRows}</div>
+    <div class="pdf-section"><h2>Agenda — événements programmés</h2>${eventRows}</div>
+    <div class="pdf-footer">Généré automatiquement par BILAN — ${new Date().toLocaleString('fr-FR')}</div>
+  `;
+
+  toast('Ouverture de l\'impression — choisissez "Enregistrer en PDF"');
+  setTimeout(()=> window.print(), 300);
+}
+
+/* ---------- UTILS ---------- */
+function fmt(n){ return new Intl.NumberFormat('fr-FR').format(Math.round(n)); }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ---------- AUTOMATISATION : détection changement de jour ---------- */
+setInterval(()=>{
+  const t = todayKey();
+  if(t !== today){
+    today = t;
+    DB = loadDB();
+    initApp();
+    toast('Nouvelle journée détectée — tableau de bord actualisé');
+  }
+}, 60000);
+
+/* boot */
+checkSession();
+</script>
+</body>
+</html>
